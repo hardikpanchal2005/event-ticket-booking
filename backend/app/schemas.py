@@ -3,15 +3,18 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
-class RegisterRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
+class _EmailRequest(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=8)
 
     @field_validator("email", mode="before")
     @classmethod
     def strip_email(cls, value: object) -> object:
         return value.strip() if isinstance(value, str) else value
+
+
+class RegisterRequest(_EmailRequest):
+    name: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=8)
 
     @field_validator("password")
     @classmethod
@@ -21,14 +24,8 @@ class RegisterRequest(BaseModel):
         return value
 
 
-class LoginRequest(BaseModel):
-    email: EmailStr
+class LoginRequest(_EmailRequest):
     password: str
-
-    @field_validator("email", mode="before")
-    @classmethod
-    def strip_email(cls, value: object) -> object:
-        return value.strip() if isinstance(value, str) else value
 
 
 class UserOut(BaseModel):
