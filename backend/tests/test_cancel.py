@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
+from sqlalchemy.sql.dml import Update
 
 from app.models import Booking
 
@@ -75,6 +77,34 @@ def test_cannot_cancel_another_users_booking(
 
     assert response.status_code == 403
     assert response.json()["detail"] == "You can only cancel your own bookings"
+    db_session.refresh(event)
+    db_session.refresh(booking)
+    assert event.seats_available == 3
+    assert booking.status == "CONFIRMED"
+
+
+def test_cancel_returns_conflict_if_status_changes_after_initial_read(
+    client, db_session, make_user, auth_headers, make_event, monkeypatch
+):
+    user = make_user()
+    event = make_event(seats_available=3)
+    booking = add_booking(db_session, user, event)
+    execute = db_session.execute
+
+    def simulate_concurrent_cancellation(statement, *args, **kwargs):
+        if isinstance(statement, Update) and statement.table.name == "bookings":
+            return SimpleNamespace(scalar_one_or_none=lambda: None)
+        return execute(statement, *args, **kwargs)
+
+    monkeypatch.setattr(db_session, "execute", simulate_concurrent_cancellation)
+
+    response = client.post(
+        f"/api/bookings/{booking.id}/cancel",
+        headers=auth_headers(user),
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Booking is already cancelled"
     db_session.refresh(event)
     db_session.refresh(booking)
     assert event.seats_available == 3

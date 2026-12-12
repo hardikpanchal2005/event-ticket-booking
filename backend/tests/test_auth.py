@@ -1,6 +1,10 @@
 from datetime import timedelta
 
 import pytest
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+
+from app.models import User
 
 
 def test_register_returns_user_without_password_and_normalizes_email(client):
@@ -39,6 +43,42 @@ def test_register_rejects_duplicate_email_case_insensitively(client):
 
     assert response.status_code == 409
     assert response.json()["detail"] == "Email already registered"
+
+
+def test_register_handles_duplicate_email_race(
+    client, db_session, monkeypatch
+):
+    rollback = db_session.rollback
+    rollback_called = False
+
+    def fail_commit_with_unique_violation():
+        raise IntegrityError(
+            "INSERT INTO users",
+            {},
+            Exception("simulated concurrent duplicate"),
+        )
+
+    def track_rollback():
+        nonlocal rollback_called
+        rollback_called = True
+        rollback()
+
+    monkeypatch.setattr(db_session, "commit", fail_commit_with_unique_violation)
+    monkeypatch.setattr(db_session, "rollback", track_rollback)
+
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Test User",
+            "email": "race@example.com",
+            "password": "password123",
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Email already registered"
+    assert rollback_called is True
+    assert db_session.scalar(select(func.count()).select_from(User)) == 0
 
 
 @pytest.mark.parametrize(
