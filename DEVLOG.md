@@ -9,3 +9,5 @@
 - Added admin-only event management, authenticated upcoming-event listing and search, plus admin and demo-event seed scripts.
 - Added atomic seat additions and ticket booking, user booking history, cancellation, and concurrent booking/cancellation coverage.
 - Raised backend app coverage to 99% with focused session-cleanup, registration-race, and cancellation-race tests; added the verbose coverage report.
+- Scaffolded the Evently React frontend with Tailwind, Vitest, responsive authentication screens, API integration, and protected/admin routing.
+- Verified the frontend auth and routing implementation with 26 passing tests, a successful production build, and a clean lint run.
