@@ -5,3 +5,4 @@
 - Installed Python, Node.js, Git and PostgreSQL; created the dev and test databases.
 - Set up the Python virtual environment, installed dependencies and created the environment files.
 - Added frontend development CORS support and an initial Alembic migration for users, events, and bookings.
+- Implemented authentication registration and login, bcrypt password hashing, JWT bearer authentication, and admin authorization.
