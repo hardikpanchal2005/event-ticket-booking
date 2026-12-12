@@ -7,3 +7,4 @@
 - Added frontend development CORS support and an initial Alembic migration for users, events, and bookings.
 - Implemented authentication registration and login, bcrypt password hashing, JWT bearer authentication, and admin authorization.
 - Added admin-only event management, authenticated upcoming-event listing and search, plus admin and demo-event seed scripts.
+- Added atomic seat additions and ticket booking, user booking history, cancellation, and concurrent booking/cancellation coverage.
