@@ -1,5 +1,5 @@
 import { AuthProvider } from '../context/AuthContext'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -154,7 +154,6 @@ describe('MyBookingsPage', () => {
       .fn()
       .mockResolvedValueOnce(response([booking]))
       .mockResolvedValueOnce(response({ ...booking, status: 'CANCELLED', can_cancel: false }))
-      .mockResolvedValueOnce(response([{ ...booking, status: 'CANCELLED', can_cancel: false }]))
     vi.stubGlobal('fetch', fetchMock)
 
     renderPage()
@@ -164,9 +163,12 @@ describe('MyBookingsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Yes, cancel' }))
 
     expect(await screen.findByText('Booking cancelled successfully')).toBeInTheDocument()
-    expect(screen.getByText('Cancelled')).toBeInTheDocument()
+    const bookingCard = screen
+      .getByRole('heading', { name: 'Evening Jazz' })
+      .closest('article')
+    expect(within(bookingCard).getByText('Cancelled')).toBeInTheDocument()
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it('shows a conflict message and refetches when cancellation fails', async () => {
@@ -188,6 +190,9 @@ describe('MyBookingsPage', () => {
       'Booking is already cancelled',
     )
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3))
-    expect(await screen.findByText('Cancelled')).toBeInTheDocument()
+    const bookingCard = screen
+      .getByRole('heading', { name: 'Evening Jazz' })
+      .closest('article')
+    expect(within(bookingCard).getByText('Cancelled')).toBeInTheDocument()
   })
 })

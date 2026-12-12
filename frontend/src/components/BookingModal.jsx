@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { bookEvent } from '../api/bookings'
 import Alert from './Alert'
 import Button from './Button'
+import DialogShell from './DialogShell'
 import { formatDateTime, formatPrice } from '../utils/format'
 
 export default function BookingModal({ event, onClose, onBooked }) {
-  const dialogRef = useRef(null)
   const [quantity, setQuantity] = useState('1')
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState('')
@@ -19,25 +19,6 @@ export default function BookingModal({ event, onClose, onBooked }) {
   const validationError = isValid
     ? ''
     : `Enter a whole number between 1 and ${event.seats_available}.`
-
-  useEffect(() => {
-    const opener = document.activeElement
-    dialogRef.current?.focus()
-
-    function handleKeyDown(keyboardEvent) {
-      if (keyboardEvent.key === 'Escape') {
-        onClose()
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      if (opener instanceof HTMLElement) {
-        opener.focus()
-      }
-    }
-  }, [onClose])
 
   async function handleSubmit(submitEvent) {
     submitEvent.preventDefault()
@@ -64,22 +45,12 @@ export default function BookingModal({ event, onClose, onBooked }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
-      onClick={(clickEvent) => {
-        if (clickEvent.target === clickEvent.currentTarget) {
-          onClose()
-        }
-      }}
+    <DialogShell
+      role="dialog"
+      labelledBy="booking-title"
+      onClose={onClose}
+      panelClassName="max-w-lg"
     >
-      <section
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="booking-title"
-        tabIndex={-1}
-        className="my-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-950/20 outline-none sm:p-8"
-      >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-indigo-700">Reserve seats</p>
@@ -187,7 +158,6 @@ export default function BookingModal({ event, onClose, onBooked }) {
             </Button>
           </div>
         </form>
-      </section>
-    </div>
+    </DialogShell>
   )
 }

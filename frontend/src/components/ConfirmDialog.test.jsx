@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -15,6 +16,22 @@ const booking = {
   },
 }
 
+function DialogLauncher() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Open cancellation</button>
+      {open && (
+        <ConfirmDialog
+          booking={booking}
+          onConfirm={vi.fn()}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+
 describe('ConfirmDialog', () => {
   it('renders the booking summary and seats returned', () => {
     render(
@@ -26,25 +43,22 @@ describe('ConfirmDialog', () => {
     )
 
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-    expect(screen.getByText('Evening Jazz')).toBeInTheDocument()
+    expect(screen.getAllByText('Evening Jazz')).toHaveLength(2)
     expect(screen.getByText(/2 seats will be returned/i)).toBeInTheDocument()
   })
 
   it('closes on Escape and restores focus', async () => {
     const user = userEvent.setup()
-    const onClose = vi.fn()
-    render(
-      <>
-        <button>Cancel booking</button>
-        <ConfirmDialog booking={booking} onConfirm={vi.fn()} onClose={onClose} />
-      </>,
-    )
+    render(<DialogLauncher />)
+    const opener = screen.getByRole('button', { name: 'Open cancellation' })
+    await user.click(opener)
     const dialog = screen.getByRole('alertdialog')
 
     expect(dialog).toHaveFocus()
     await user.keyboard('{Escape}')
 
-    expect(onClose).toHaveBeenCalled()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(opener).toHaveFocus()
   })
 
   it('keeps the booking without confirming', async () => {
@@ -96,17 +110,13 @@ describe('ConfirmDialog', () => {
 
   it('closes when the backdrop is clicked', async () => {
     const user = userEvent.setup()
-    const onClose = vi.fn()
-    render(
-      <ConfirmDialog
-        booking={booking}
-        onConfirm={vi.fn()}
-        onClose={onClose}
-      />,
-    )
+    render(<DialogLauncher />)
+    const opener = screen.getByRole('button', { name: 'Open cancellation' })
+    await user.click(opener)
 
     await user.click(screen.getByRole('alertdialog').parentElement)
 
-    expect(onClose).toHaveBeenCalled()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(opener).toHaveFocus()
   })
 })

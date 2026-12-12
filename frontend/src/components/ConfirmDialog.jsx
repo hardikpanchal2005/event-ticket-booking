@@ -1,36 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { formatDateTime, formatPrice } from '../utils/format'
 import Alert from './Alert'
 import Button from './Button'
+import DialogShell from './DialogShell'
 
 export default function ConfirmDialog({ booking, onConfirm, onClose }) {
-  const dialogRef = useRef(null)
-  const submittingRef = useRef(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    submittingRef.current = submitting
-  }, [submitting])
-
-  useEffect(() => {
-    const opener = document.activeElement
-    dialogRef.current?.focus()
-
-    function handleKeyDown(keyboardEvent) {
-      if (keyboardEvent.key === 'Escape' && !submittingRef.current) {
-        onClose()
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      if (opener instanceof HTMLElement) {
-        opener.focus()
-      }
-    }
-  }, [onClose])
 
   async function handleConfirm() {
     setError('')
@@ -45,23 +21,14 @@ export default function ConfirmDialog({ booking, onConfirm, onClose }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
-      onClick={(clickEvent) => {
-        if (clickEvent.target === clickEvent.currentTarget && !submitting) {
-          onClose()
-        }
-      }}
+    <DialogShell
+      role="alertdialog"
+      labelledBy="cancel-booking-title"
+      describedBy="cancel-booking-description"
+      onClose={onClose}
+      dismissible={!submitting}
+      panelClassName="max-w-lg"
     >
-      <section
-        ref={dialogRef}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="cancel-booking-title"
-        aria-describedby="cancel-booking-description"
-        tabIndex={-1}
-        className="my-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-950/20 outline-none sm:p-8"
-      >
         <div className="grid size-12 place-items-center rounded-2xl bg-rose-50 text-rose-700">
           <svg
             aria-hidden="true"
@@ -130,7 +97,6 @@ export default function ConfirmDialog({ booking, onConfirm, onClose }) {
             {submitting ? 'Cancelling…' : 'Yes, cancel'}
           </Button>
         </div>
-      </section>
-    </div>
+    </DialogShell>
   )
 }
