@@ -1,0 +1,52 @@
+﻿
+> frontend@0.0.0 coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 C:/Users/HARDIK/OneDrive/Desktop/Event_booking_system/frontend
+      Coverage enabled with v8
+
+
+ Test Files  19 passed (19)
+      Tests  98 passed (98)
+   Start at  00:13:20
+   Duration  20.87s (environment 72%, setup 12%, tests 9%, import 5%, worker 1%, transform 1%)
+
+Environment  jsdom was created 19 times · 177.00s total, 72% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   96.13 |    86.18 |   99.34 |   96.03 |                   
+ api               |   95.16 |    89.13 |     100 |   95.16 |                   
+  client.js        |   94.87 |    90.62 |     100 |   94.87 | 37,81             
+  events.js        |   94.11 |    85.71 |     100 |   94.11 | 12                
+ components        |   96.85 |     90.9 |     100 |   96.77 |                   
+  ...atsDialog.jsx |   94.73 |    94.44 |     100 |   94.73 | 21                
+  AdminRoute.jsx   |    87.5 |       75 |     100 |    87.5 | 17                
+  BookingCard.jsx  |     100 |     92.3 |     100 |     100 | 53                
+  BookingModal.jsx |   95.65 |    96.15 |     100 |   95.65 | 26                
+  ...irmDialog.jsx |     100 |    86.66 |     100 |     100 | 25-28,94          
+  DialogShell.jsx  |     100 |     92.3 |     100 |     100 | 37                
+  EventCard.jsx    |     100 |    92.85 |     100 |     100 | 14                
+  ...ctedRoute.jsx |   66.66 |    33.33 |     100 |   66.66 | 9,20              
+ context           |    97.5 |       60 |     100 |   97.43 |                   
+  AuthContext.jsx  |     100 |     62.5 |     100 |     100 | 39-49             
+  useAuth.js       |      75 |       50 |     100 |      75 | 7                 
+ pages             |   95.55 |    80.29 |   98.52 |   95.37 |                   
+  AdminPage.jsx    |   92.98 |    76.47 |   95.65 |   92.85 | 89-90,116,314     
+  EventsPage.jsx   |   95.65 |    73.07 |     100 |   95.34 | 58-59             
+  ...kingsPage.jsx |   93.93 |    76.47 |     100 |   93.65 | 87-88,99,118      
+ utils             |   96.87 |       90 |     100 |   96.87 |                   
+  eventForm.js     |   96.29 |    89.47 |     100 |   96.29 | 11                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 96.13% ( 498/518 )
+Branches     : 86.18% ( 343/398 )
+Functions    : 99.34% ( 151/152 )
+Lines        : 96.03% ( 484/504 )
+================================================================================
