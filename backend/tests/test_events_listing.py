@@ -38,32 +38,35 @@ def test_search_supports_each_filter_and_combines_filters(
         venue="City Centre",
         category="concert",
         starts_at=datetime(2030, 6, 16, 18, tzinfo=timezone.utc),
-        price_paise=30000,
+        price_paise=100000,
     )
 
     filters = [
-        {"name": "lights"},
-        {"venue": "arena"},
-        {"category": "THEATRE"},
-        {"date_from": "2030-06-15"},
-        {"date_to": "2030-06-15"},
-        {"min_price": "75000"},
-        {"max_price": "75000"},
-        {
-            "name": "NORTHERN",
-            "venue": "grand",
-            "category": "theatre",
-            "date_from": "2030-06-15",
-            "date_to": "2030-06-15",
-            "min_price": "75000",
-            "max_price": "75000",
-        },
+        ({"name": "lights"}, ["TARGET"]),
+        ({"venue": "arena"}, ["TARGET"]),
+        ({"category": "THEATRE"}, ["TARGET"]),
+        ({"date_from": "2030-06-15"}, ["TARGET", "OTHER"]),
+        ({"date_to": "2030-06-15"}, ["TARGET"]),
+        ({"min_price": "75000"}, ["TARGET", "OTHER"]),
+        ({"max_price": "75000"}, ["TARGET"]),
+        (
+            {
+                "name": "NORTHERN",
+                "venue": "grand",
+                "category": "theatre",
+                "date_from": "2030-06-15",
+                "date_to": "2030-06-15",
+                "min_price": "75000",
+                "max_price": "75000",
+            },
+            ["TARGET"],
+        ),
     ]
 
-    for query in filters:
+    for query, expected_codes in filters:
         response = client.get("/api/events/search", params=query, headers=headers)
         assert response.status_code == 200, query
-        assert [event["code"] for event in response.json()] == [target.code], query
+        assert [event["code"] for event in response.json()] == expected_codes, query
 
 
 def test_date_range_includes_both_utc_day_edges(
