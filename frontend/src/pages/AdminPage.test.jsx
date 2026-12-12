@@ -1,5 +1,5 @@
 import { AuthProvider } from '../context/AuthContext'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -48,9 +48,10 @@ describe('AdminPage', () => {
 
     renderAdminPage()
 
-    expect(await screen.findByText('Spring Festival')).toBeInTheDocument()
+    const table = await screen.findByRole('table')
+    expect(within(table).getByText('Spring Festival')).toBeInTheDocument()
     expect(screen.getByText('Only upcoming events are listed.')).toBeInTheDocument()
-    expect(screen.getByText('FEST-7')).toBeInTheDocument()
+    expect(within(table).getByText('FEST-7')).toBeInTheDocument()
   })
 
   it('creates an event and refetches the list', async () => {
@@ -65,7 +66,7 @@ describe('AdminPage', () => {
 
     renderAdminPage()
     await screen.findByText(/No upcoming events/i)
-    await user.click(screen.getByRole('button', { name: /new event/i }))
+    await user.click(screen.getAllByRole('button', { name: /new event/i })[0])
     await user.type(screen.getByLabelText(/event code/i), 'FEST-8')
     await user.type(screen.getByLabelText(/event name/i), 'New Festival')
     await user.type(screen.getByLabelText(/venue/i), 'City Hall')
@@ -75,7 +76,8 @@ describe('AdminPage', () => {
     await user.type(screen.getByLabelText(/available seats/i), '24')
     await user.click(screen.getByRole('button', { name: /create event/i }))
 
-    expect(await screen.findByText('New Festival')).toBeInTheDocument()
+    const table = await screen.findByRole('table')
+    expect(within(table).getByText('New Festival')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent(/created/i)
     expect(fetchMock).toHaveBeenCalledTimes(3)
   })
@@ -92,14 +94,15 @@ describe('AdminPage', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     renderAdminPage()
-    await screen.findByText('Spring Festival')
-    await user.click(screen.getByRole('button', { name: 'Edit Spring Festival' }))
+    const table = await screen.findByRole('table')
+    const row = within(table).getByRole('row', { name: /Spring Festival/ })
+    await user.click(within(row).getByRole('button', { name: 'Edit Spring Festival' }))
     const nameInput = screen.getByLabelText(/event name/i)
     await user.clear(nameInput)
     await user.type(nameInput, 'Updated Festival')
     await user.click(screen.getByRole('button', { name: /save changes/i }))
 
-    expect(await screen.findByText('Updated Festival')).toBeInTheDocument()
+    expect(within(await screen.findByRole('table')).getByText('Updated Festival')).toBeInTheDocument()
     expect(fetchMock.mock.calls[1][1]).toEqual(
       expect.objectContaining({ method: 'PUT' }),
     )
@@ -118,12 +121,13 @@ describe('AdminPage', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     renderAdminPage()
-    await screen.findByText('Spring Festival')
-    await user.click(screen.getByRole('button', { name: 'Add seats to Spring Festival' }))
+    const table = await screen.findByRole('table')
+    const row = within(table).getByRole('row', { name: /Spring Festival/ })
+    await user.click(within(row).getByRole('button', { name: 'Add seats to Spring Festival' }))
     await user.type(screen.getByLabelText(/seats to add/i), '5')
-    await user.click(screen.getByRole('button', { name: /add seats/i }))
+    await user.click(screen.getByRole('button', { name: 'Add seats' }))
 
-    expect(await screen.findByText('29')).toBeInTheDocument()
+    expect(within(await screen.findByRole('table')).getByText('29')).toBeInTheDocument()
     expect(fetchMock.mock.calls[1][1]).toEqual(
       expect.objectContaining({
         method: 'POST',
@@ -143,8 +147,9 @@ describe('AdminPage', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     renderAdminPage()
-    await screen.findByText('Spring Festival')
-    await user.click(screen.getByRole('button', { name: 'Delete Spring Festival' }))
+    const table = await screen.findByRole('table')
+    const row = within(table).getByRole('row', { name: /Spring Festival/ })
+    await user.click(within(row).getByRole('button', { name: 'Delete Spring Festival' }))
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Delete event' }))
 
@@ -164,8 +169,9 @@ describe('AdminPage', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     renderAdminPage()
-    await screen.findByText('Spring Festival')
-    await user.click(screen.getByRole('button', { name: 'Delete Spring Festival' }))
+    const table = await screen.findByRole('table')
+    const row = within(table).getByRole('row', { name: /Spring Festival/ })
+    await user.click(within(row).getByRole('button', { name: 'Delete Spring Festival' }))
     await user.click(screen.getByRole('button', { name: 'Delete event' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -173,19 +179,28 @@ describe('AdminPage', () => {
     )
   })
 
-  it('shows an empty state and retries a failed list request', async () => {
+  it('shows an empty state when there are no events', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response([])))
+
+    renderAdminPage()
+
+    expect(await screen.findByText(/No upcoming events/i)).toBeInTheDocument()
+  })
+
+  it('shows an error and retries a failed list request', async () => {
     const user = userEvent.setup()
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(response([]))
       .mockResolvedValueOnce(response({ detail: 'Service unavailable' }, 503))
       .mockResolvedValueOnce(response([makeEvent()]))
     vi.stubGlobal('fetch', fetchMock)
 
     renderAdminPage()
-    expect(await screen.findByText(/No upcoming events/i)).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Service unavailable',
+    )
     await user.click(screen.getByRole('button', { name: /retry/i }))
-    expect(await screen.findByText('Spring Festival')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(within(await screen.findByRole('table')).getByText('Spring Festival')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })

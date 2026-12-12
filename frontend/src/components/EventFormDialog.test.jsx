@@ -38,6 +38,10 @@ describe('EventFormDialog', () => {
 
     expect(screen.getByText('Event code is required')).toBeInTheDocument()
     expect(screen.getByText('Event name is required')).toBeInTheDocument()
+    expect(screen.getByLabelText(/event code/i)).toHaveAttribute(
+      'aria-describedby',
+      'code-error',
+    )
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
