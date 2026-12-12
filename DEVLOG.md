@@ -8,3 +8,4 @@
 - Implemented authentication registration and login, bcrypt password hashing, JWT bearer authentication, and admin authorization.
 - Added admin-only event management, authenticated upcoming-event listing and search, plus admin and demo-event seed scripts.
 - Added atomic seat additions and ticket booking, user booking history, cancellation, and concurrent booking/cancellation coverage.
+- Raised backend app coverage to 99% with focused session-cleanup, registration-race, and cancellation-race tests; added the verbose coverage report.
