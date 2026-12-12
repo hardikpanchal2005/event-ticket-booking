@@ -87,13 +87,7 @@ def search_upcoming_events(
 
 def update_event(db: Session, event_id: int, event_data: EventUpdate) -> Event:
     """Replace an existing event's editable fields."""
-    event = db.get(Event, event_id)
-    if event is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Event not found",
-        )
-
+    event = _get_event_or_404(db, event_id)
     for field, value in event_data.model_dump().items():
         setattr(event, field, value)
     try:
@@ -107,12 +101,7 @@ def update_event(db: Session, event_id: int, event_data: EventUpdate) -> Event:
 
 def delete_event(db: Session, event_id: int) -> None:
     """Delete an event only when it has no bookings."""
-    event = db.get(Event, event_id)
-    if event is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Event not found",
-        )
+    event = _get_event_or_404(db, event_id)
     booking_id = db.scalar(
         select(Booking.id).where(Booking.event_id == event_id).limit(1)
     )
@@ -131,3 +120,13 @@ def _duplicate_code_error() -> HTTPException:
         status_code=status.HTTP_409_CONFLICT,
         detail="Event code already exists",
     )
+
+
+def _get_event_or_404(db: Session, event_id: int) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found",
+        )
+    return event
