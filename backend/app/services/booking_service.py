@@ -1,5 +1,6 @@
+from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import NoReturn
+from typing import Iterator, NoReturn
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select, update
@@ -12,7 +13,7 @@ from app.schemas import BookingEventOut, BookingOut, EventOut
 
 def add_seats(db: Session, event_id: int, seats: int) -> EventOut:
     """Atomically increase the available seats for an event."""
-    try:
+    with _rollback_on_failure(db):
         statement = (
             update(Event)
             .where(Event.id == event_id)
@@ -29,19 +30,13 @@ def add_seats(db: Session, event_id: int, seats: int) -> EventOut:
         result = EventOut.model_validate(event)
         db.commit()
         return result
-    except HTTPException:
-        db.rollback()
-        raise
-    except SQLAlchemyError:
-        db.rollback()
-        raise
 
 
 def create_booking(
     db: Session, event_id: int, user_id: int, tickets: int
 ) -> BookingOut:
     """Book tickets while atomically reserving the required seats."""
-    try:
+    with _rollback_on_failure(db):
         statement = (
             update(Event)
             .where(
@@ -79,12 +74,6 @@ def create_booking(
         result = _booking_out(booking, event)
         db.commit()
         return result
-    except HTTPException:
-        db.rollback()
-        raise
-    except SQLAlchemyError:
-        db.rollback()
-        raise
 
 
 def list_user_bookings(db: Session, user_id: int) -> list[BookingOut]:
@@ -104,7 +93,7 @@ def list_user_bookings(db: Session, user_id: int) -> list[BookingOut]:
 
 def cancel_booking(db: Session, booking_id: int, user_id: int) -> BookingOut:
     """Cancel an owned booking and atomically restore its seats."""
-    try:
+    with _rollback_on_failure(db):
         booking = db.scalar(
             select(Booking)
             .options(joinedload(Booking.event))
@@ -160,12 +149,6 @@ def cancel_booking(db: Session, booking_id: int, user_id: int) -> BookingOut:
         )
         db.commit()
         return result
-    except HTTPException:
-        db.rollback()
-        raise
-    except SQLAlchemyError:
-        db.rollback()
-        raise
 
 
 def _raise_booking_failure(db: Session, event_id: int) -> NoReturn:
@@ -230,3 +213,12 @@ def _already_cancelled_error() -> HTTPException:
         status_code=status.HTTP_409_CONFLICT,
         detail="Booking is already cancelled",
     )
+
+
+@contextmanager
+def _rollback_on_failure(db: Session) -> Iterator[None]:
+    try:
+        yield
+    except (HTTPException, SQLAlchemyError):
+        db.rollback()
+        raise
