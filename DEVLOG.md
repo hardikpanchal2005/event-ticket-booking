@@ -15,3 +15,7 @@
 - Verified the events dashboard, filtering and booking flow with 48 passing frontend tests, a successful production build, and a clean lint run.
 - Added the My Bookings page with booking filters, cancellation confirmation, in-place status updates, and conflict refresh handling.
 - Shared accessible dialog focus and dismissal behavior across booking dialogs; verified the frontend with 65 passing tests, a successful build, and a clean lint run.
+
+## 2026-12-13
+- Added admin event management screens for creating, editing, deleting, and adding seats to upcoming events, with validation, responsive layouts, and server error handling.
+- Verified the frontend with 98 passing tests, a successful production build, and a clean lint run.
