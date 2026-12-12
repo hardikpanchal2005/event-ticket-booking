@@ -1,8 +1,9 @@
 import pytest
+from datetime import datetime, timedelta, timezone
+from itertools import count
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from itertools import count
 
 from app import models  # noqa: F401  (registers the tables)
 from app.config import settings
@@ -77,3 +78,29 @@ def auth_headers():
         return {"Authorization": f"Bearer {token}"}
 
     return create_headers
+
+
+@pytest.fixture
+def make_event(db_session):
+    """Create and persist an event with convenient future defaults."""
+    event_ids = count()
+
+    def create_event(**overrides):
+        event_number = next(event_ids)
+        values = {
+            "code": f"EVENT-{event_number}",
+            "name": f"Event {event_number}",
+            "venue": "Main Hall",
+            "category": "concert",
+            "starts_at": datetime.now(timezone.utc) + timedelta(days=7),
+            "price_paise": 50000,
+            "seats_available": 100,
+        }
+        values.update(overrides)
+        event = models.Event(**values)
+        db_session.add(event)
+        db_session.commit()
+        db_session.refresh(event)
+        return event
+
+    return create_event
