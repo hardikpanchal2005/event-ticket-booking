@@ -11,3 +11,5 @@
 - Raised backend app coverage to 99% with focused session-cleanup, registration-race, and cancellation-race tests; added the verbose coverage report.
 - Scaffolded the Evently React frontend with Tailwind, Vitest, responsive authentication screens, API integration, and protected/admin routing.
 - Verified the frontend auth and routing implementation with 26 passing tests, a successful production build, and a clean lint run.
+- Added the upcoming-events dashboard with category, venue, date and price filters, paise-based price search, seat availability, and accessible ticket booking.
+- Verified the events dashboard, filtering and booking flow with 48 passing frontend tests, a successful production build, and a clean lint run.
