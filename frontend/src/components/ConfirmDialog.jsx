@@ -4,9 +4,28 @@ import Alert from './Alert'
 import Button from './Button'
 import DialogShell from './DialogShell'
 
-export default function ConfirmDialog({ booking, onConfirm, onClose }) {
+export default function ConfirmDialog({
+  booking,
+  event,
+  onConfirm,
+  onClose,
+  title,
+  description,
+  confirmLabel,
+  keepLabel,
+}) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const resolvedTitle =
+    title || (booking ? 'Cancel this booking?' : 'Delete this event?')
+  const resolvedDescription =
+    description ||
+    (booking
+      ? 'This will cancel your booking for '
+      : `This will permanently delete ${event?.name || 'this event'}.`)
+  const resolvedConfirmLabel =
+    confirmLabel || (booking ? 'Yes, cancel' : 'Delete event')
+  const resolvedKeepLabel = keepLabel || (booking ? 'Keep booking' : 'Keep event')
 
   async function handleConfirm() {
     setError('')
@@ -49,29 +68,44 @@ export default function ConfirmDialog({ booking, onConfirm, onClose }) {
           id="cancel-booking-title"
           className="mt-5 text-2xl font-semibold tracking-tight text-slate-900"
         >
-          Cancel this booking?
+          {resolvedTitle}
         </h2>
         <p id="cancel-booking-description" className="mt-2 text-sm text-slate-600">
-          This will cancel your booking for{' '}
-          <span className="font-semibold text-slate-900">
-            {booking.event.name}
-          </span>
-          .
+          {booking ? (
+            <>
+              {resolvedDescription}
+              <span className="font-semibold text-slate-900">
+                {booking.event.name}
+              </span>
+              .
+            </>
+          ) : (
+            resolvedDescription
+          )}
         </p>
 
-        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <p className="font-semibold text-slate-900">{booking.event.name}</p>
-          <p className="mt-1 text-sm text-slate-600">
-            {booking.event.venue} · {formatDateTime(booking.event.starts_at)}
-          </p>
-          <p className="mt-3 text-sm text-slate-600">
-            {booking.tickets} {booking.tickets === 1 ? 'seat' : 'seats'} will be
-            returned.
-          </p>
-          <p className="mt-1 text-sm font-medium text-slate-700">
-            Booking total: {formatPrice(booking.total_price_paise)}
-          </p>
-        </div>
+        {booking ? (
+          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p className="font-semibold text-slate-900">{booking.event.name}</p>
+            <p className="mt-1 text-sm text-slate-600">
+              {booking.event.venue} · {formatDateTime(booking.event.starts_at)}
+            </p>
+            <p className="mt-3 text-sm text-slate-600">
+              {booking.tickets} {booking.tickets === 1 ? 'seat' : 'seats'} will be
+              returned.
+            </p>
+            <p className="mt-1 text-sm font-medium text-slate-700">
+              Booking total: {formatPrice(booking.total_price_paise)}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p className="font-semibold text-slate-900">{event.name}</p>
+            <p className="mt-1 text-sm text-slate-600">
+              {event.code} · {event.venue}
+            </p>
+          </div>
+        )}
 
         {error && (
           <div className="mt-4">
@@ -85,16 +119,20 @@ export default function ConfirmDialog({ booking, onConfirm, onClose }) {
             disabled={submitting}
             onClick={onClose}
           >
-            Keep booking
+            {resolvedKeepLabel}
           </Button>
           <Button
+            variant="danger"
             disabled={submitting}
             aria-busy={submitting}
-            aria-label="Yes, cancel"
-            className="bg-rose-600 hover:bg-rose-700 focus-visible:outline-rose-600"
+            aria-label={resolvedConfirmLabel}
             onClick={handleConfirm}
           >
-            {submitting ? 'Cancelling…' : 'Yes, cancel'}
+            {submitting
+              ? booking
+                ? 'Cancelling…'
+                : 'Deleting…'
+              : resolvedConfirmLabel}
           </Button>
         </div>
     </DialogShell>

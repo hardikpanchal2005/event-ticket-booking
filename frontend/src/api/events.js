@@ -30,3 +30,25 @@ export function searchEvents(filters) {
     method: 'GET',
   })
 }
+
+export function createEvent(payload) {
+  return apiRequest('/api/events', { method: 'POST', body: payload })
+}
+
+export function updateEvent(eventId, payload) {
+  return apiRequest(`/api/events/${eventId}`, {
+    method: 'PUT',
+    body: payload,
+  })
+}
+
+export function deleteEvent(eventId) {
+  return apiRequest(`/api/events/${eventId}`, { method: 'DELETE' })
+}
+
+export function addSeats(eventId, seats) {
+  return apiRequest(`/api/events/${eventId}/add-seats`, {
+    method: 'POST',
+    body: { seats },
+  })
+}
