@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { listEvents, searchEvents } from './events'
+import {
+  addSeats,
+  createEvent,
+  deleteEvent,
+  listEvents,
+  searchEvents,
+  updateEvent,
+} from './events'
 
 function response(data) {
   return {
@@ -54,5 +61,63 @@ describe('event API', () => {
     await searchEvents({ min_price: rupees })
 
     expect(fetch.mock.calls[0][0]).toContain(`min_price=${paise}`)
+  })
+
+  it('creates an event with the payload', async () => {
+    const payload = { code: 'FEST-1', name: 'Spring Festival' }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ id: 1 })))
+
+    await createEvent(payload)
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/events$/),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    )
+  })
+
+  it('updates an event with PUT', async () => {
+    const payload = { code: 'FEST-1', name: 'Spring Festival' }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ id: 5 })))
+
+    await updateEvent(5, payload)
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/events\/5$/),
+      expect.objectContaining({
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }),
+    )
+  })
+
+  it('deletes an event and returns null for a 204 response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, status: 204, json: vi.fn() }),
+    )
+
+    await expect(deleteEvent(5)).resolves.toBeNull()
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/events\/5$/),
+      expect.objectContaining({ method: 'DELETE' }),
+    )
+  })
+
+  it('adds seats with a POST payload', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ id: 5 })))
+
+    await addSeats(5, 6)
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/events\/5\/add-seats$/),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ seats: 6 }),
+      }),
+    )
   })
 })
