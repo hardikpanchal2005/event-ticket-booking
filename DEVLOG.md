@@ -19,3 +19,4 @@
 ## 2026-12-13
 - Added admin event management screens for creating, editing, deleting, and adding seats to upcoming events, with validation, responsive layouts, and server error handling.
 - Verified the frontend with 98 passing tests, a successful production build, and a clean lint run.
+- Added the frontend coverage report and project README, then checked tracked files for generated artifacts and likely exposed secrets.
