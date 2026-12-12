@@ -6,3 +6,13 @@ export function bookEvent(eventId, tickets) {
     body: { tickets },
   })
 }
+
+export function listMyBookings() {
+  return apiRequest('/api/bookings/me', { method: 'GET' })
+}
+
+export function cancelBooking(bookingId) {
+  return apiRequest(`/api/bookings/${bookingId}/cancel`, {
+    method: 'POST',
+  })
+}

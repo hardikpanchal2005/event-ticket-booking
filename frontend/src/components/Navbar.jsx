@@ -6,7 +6,7 @@ import Button from './Button'
 const linkClass = ({ isActive }) =>
   `rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
     isActive
-      ? 'bg-indigo-50 text-indigo-700'
+      ? 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200'
       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
   }`
 
