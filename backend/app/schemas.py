@@ -85,3 +85,29 @@ class EventOut(BaseModel):
     starts_at: datetime
     price_paise: int
     seats_available: int
+
+
+class BookRequest(BaseModel):
+    tickets: int = Field(strict=True, ge=1)
+
+
+class AddSeatsRequest(BaseModel):
+    seats: int = Field(strict=True, ge=1)
+
+
+class BookingEventOut(BaseModel):
+    id: int
+    code: str
+    name: str
+    venue: str
+    starts_at: datetime
+
+
+class BookingOut(BaseModel):
+    id: int
+    tickets: int
+    total_price_paise: int
+    booked_at: datetime
+    status: str
+    event: BookingEventOut
+    can_cancel: bool

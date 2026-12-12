@@ -7,8 +7,17 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
 from app.models import Event, User
-from app.schemas import EventCreate, EventOut, EventUpdate
+from app.schemas import (
+    AddSeatsRequest,
+    BookRequest,
+    BookingOut,
+    EventCreate,
+    EventOut,
+    EventUpdate,
+)
 from app.services import event_service
+from app.services.booking_service import add_seats as add_event_seats
+from app.services.booking_service import create_booking
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -59,6 +68,32 @@ def list_events(
 ) -> list[Event]:
     """List upcoming events in start-time order."""
     return event_service.list_upcoming_events(db)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventOut)
+def add_seats(
+    event_id: int,
+    payload: AddSeatsRequest,
+    db: Annotated[Session, Depends(get_db)],
+    _admin: Annotated[User, Depends(require_admin)],
+) -> EventOut:
+    """Add available seats to an event as an administrator."""
+    return add_event_seats(db, event_id, payload.seats)
+
+
+@router.post(
+    "/{event_id}/book",
+    response_model=BookingOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def book_event(
+    event_id: int,
+    payload: BookRequest,
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> BookingOut:
+    """Book event tickets for the authenticated user."""
+    return create_booking(db, event_id, user.id, payload.tickets)
 
 
 @router.put("/{event_id}", response_model=EventOut)
