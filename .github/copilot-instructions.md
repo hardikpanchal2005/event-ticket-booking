@@ -40,3 +40,13 @@
   Co-authored-by: Claude <noreply@anthropic.com>
   Co-authored-by: GitHub Copilot <AI@users.noreply.github.com>
 - Add a short dated entry to `DEVLOG.md` after each task.
+
+## Frontend
+- Use React with JavaScript only (no TypeScript), function components, and hooks.
+- Use Tailwind utility classes only; do not add another CSS framework or inline style attributes unless unavoidable.
+- Organize frontend code under `src/api`, `src/context`, `src/components`, `src/pages`, and `src/utils`.
+- Every screen must include loading, empty, and error states.
+- Build mobile-first, responsive layouts with accessible labelled fields, visible focus rings, `aria-live` error messages, and submit buttons disabled while submitting.
+- Format paise as rupees with `Intl` locale `en-IN`, omitting decimals for whole rupees. Display dates in the user's local time.
+- Design tokens: Evently brand indigo (`indigo-600`, hover `indigo-700`), amber-400 accent, slate neutrals, slate-50 page background, white rounded-2xl cards with slate-200 borders and soft shadows, semibold slate-900 headings, emerald success, rose errors, and the system font stack.
+- The application name is "Evently".
