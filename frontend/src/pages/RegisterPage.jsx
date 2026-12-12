@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
-import { useAuth } from '../context/AuthContext'
+import FormField from '../components/FormField'
+import { useAuth } from '../context/useAuth'
 
 const inputClass =
   'mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 aria-[invalid=true]:border-rose-400 aria-[invalid=true]:focus:ring-rose-100'
@@ -72,14 +73,6 @@ export default function RegisterPage() {
     }
   }
 
-  function fieldError(name) {
-    return errors[name] ? (
-      <p id={`${name}-error`} className="mt-1.5 text-sm text-rose-700">
-        {errors[name]}
-      </p>
-    ) : null
-  }
-
   return (
     <main className="grid min-h-screen place-items-center bg-slate-50 px-4 py-10 sm:px-6">
       <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-9">
@@ -108,13 +101,7 @@ export default function RegisterPage() {
           className="space-y-4"
           aria-live="polite"
         >
-          <div>
-            <label
-              htmlFor="register-name"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Full name
-            </label>
+          <FormField id="register-name" label="Full name" error={errors.name}>
             <input
               id="register-name"
               className={inputClass}
@@ -125,18 +112,17 @@ export default function RegisterPage() {
               value={form.name}
               onChange={updateField}
               aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'name-error' : undefined}
+              aria-describedby={
+                errors.name ? 'register-name-error' : undefined
+              }
             />
-            {fieldError('name')}
-          </div>
+          </FormField>
 
-          <div>
-            <label
-              htmlFor="register-email"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Email address
-            </label>
+          <FormField
+            id="register-email"
+            label="Email address"
+            error={errors.email}
+          >
             <input
               id="register-email"
               className={inputClass}
@@ -147,18 +133,17 @@ export default function RegisterPage() {
               value={form.email}
               onChange={updateField}
               aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? 'email-error' : undefined}
+              aria-describedby={
+                errors.email ? 'register-email-error' : undefined
+              }
             />
-            {fieldError('email')}
-          </div>
+          </FormField>
 
-          <div>
-            <label
-              htmlFor="register-password"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Password
-            </label>
+          <FormField
+            id="register-password"
+            label="Password"
+            error={errors.password}
+          >
             <input
               id="register-password"
               className={inputClass}
@@ -170,19 +155,16 @@ export default function RegisterPage() {
               onChange={updateField}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={
-                errors.password ? 'password-error' : undefined
+                errors.password ? 'register-password-error' : undefined
               }
             />
-            {fieldError('password')}
-          </div>
+          </FormField>
 
-          <div>
-            <label
-              htmlFor="register-confirm-password"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Confirm password
-            </label>
+          <FormField
+            id="register-confirm-password"
+            label="Confirm password"
+            error={errors.confirmPassword}
+          >
             <input
               id="register-confirm-password"
               className={inputClass}
@@ -195,12 +177,11 @@ export default function RegisterPage() {
               aria-invalid={Boolean(errors.confirmPassword)}
               aria-describedby={
                 errors.confirmPassword
-                  ? 'confirmPassword-error'
+                  ? 'register-confirm-password-error'
                   : undefined
               }
             />
-            {fieldError('confirmPassword')}
-          </div>
+          </FormField>
 
           <Button type="submit" className="w-full" disabled={submitting}>
             {submitting ? 'Creating account…' : 'Create account'}

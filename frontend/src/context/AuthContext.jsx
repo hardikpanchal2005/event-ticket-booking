@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -11,8 +9,7 @@ import {
   registerUnauthorizedHandler,
   TOKEN_STORAGE_KEY,
 } from '../api/client'
-
-const AuthContext = createContext(null)
+import AuthContext from './auth-context'
 
 export function AuthProvider({ children }) {
   const [initialToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY))
@@ -86,12 +83,4 @@ export function AuthProvider({ children }) {
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (context === null) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
 }

@@ -1,7 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TOKEN_STORAGE_KEY } from '../api/client'
-import { AuthProvider, useAuth } from './AuthContext'
+import { AuthProvider } from './AuthContext'
+import { useAuth } from './useAuth'
 
 const user = { id: 12, name: 'Taylor Guest', email: 'taylor@example.com', role: 'USER' }
 const admin = { ...user, role: 'ADMIN' }

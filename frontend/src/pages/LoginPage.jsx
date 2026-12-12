@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
-import { useAuth } from '../context/AuthContext'
+import FormField from '../components/FormField'
+import { useAuth } from '../context/useAuth'
 
 const inputClass =
   'mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100'
@@ -52,13 +53,7 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label
-              htmlFor="login-email"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Email address
-            </label>
+          <FormField id="login-email" label="Email address">
             <input
               id="login-email"
               className={inputClass}
@@ -70,15 +65,9 @@ export default function LoginPage() {
               onChange={(event) => setEmail(event.target.value)}
               required
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label
-              htmlFor="login-password"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Password
-            </label>
+          <FormField id="login-password" label="Password">
             <input
               id="login-password"
               className={inputClass}
@@ -90,7 +79,7 @@ export default function LoginPage() {
               onChange={(event) => setPassword(event.target.value)}
               required
             />
-          </div>
+          </FormField>
 
           <Button type="submit" className="w-full" disabled={submitting}>
             {submitting ? 'Signing in…' : 'Sign in'}
