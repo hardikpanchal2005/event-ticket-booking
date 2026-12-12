@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Alert from './Alert'
 import Button from './Button'
+import FormField from './FormField'
 
 const emptyFilters = {
   name: '',
@@ -72,10 +73,7 @@ export default function FilterBar({ onSearch }) {
         </div>
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <label htmlFor="filter-name" className="block text-sm font-medium text-slate-700">
-            Event name
-          </label>
+        <FormField id="filter-name" label="Event name">
           <input
             id="filter-name"
             name="name"
@@ -84,11 +82,8 @@ export default function FilterBar({ onSearch }) {
             placeholder="Search events"
             className={inputClass}
           />
-        </div>
-        <div>
-          <label htmlFor="filter-venue" className="block text-sm font-medium text-slate-700">
-            Venue
-          </label>
+        </FormField>
+        <FormField id="filter-venue" label="Venue">
           <input
             id="filter-venue"
             name="venue"
@@ -97,11 +92,8 @@ export default function FilterBar({ onSearch }) {
             placeholder="Any venue"
             className={inputClass}
           />
-        </div>
-        <div>
-          <label htmlFor="filter-category" className="block text-sm font-medium text-slate-700">
-            Category
-          </label>
+        </FormField>
+        <FormField id="filter-category" label="Category">
           <select
             id="filter-category"
             name="category"
@@ -115,11 +107,8 @@ export default function FilterBar({ onSearch }) {
             <option value="sports">Sports</option>
             <option value="theatre">Theatre</option>
           </select>
-        </div>
-        <div>
-          <label htmlFor="filter-date-from" className="block text-sm font-medium text-slate-700">
-            Date from
-          </label>
+        </FormField>
+        <FormField id="filter-date-from" label="Date from">
           <input
             id="filter-date-from"
             type="date"
@@ -128,11 +117,8 @@ export default function FilterBar({ onSearch }) {
             onChange={updateField}
             className={inputClass}
           />
-        </div>
-        <div>
-          <label htmlFor="filter-date-to" className="block text-sm font-medium text-slate-700">
-            Date to
-          </label>
+        </FormField>
+        <FormField id="filter-date-to" label="Date to">
           <input
             id="filter-date-to"
             type="date"
@@ -141,11 +127,8 @@ export default function FilterBar({ onSearch }) {
             onChange={updateField}
             className={inputClass}
           />
-        </div>
-        <div>
-          <label htmlFor="filter-min-price" className="block text-sm font-medium text-slate-700">
-            Minimum price (₹)
-          </label>
+        </FormField>
+        <FormField id="filter-min-price" label="Minimum price (₹)">
           <input
             id="filter-min-price"
             type="number"
@@ -157,11 +140,8 @@ export default function FilterBar({ onSearch }) {
             placeholder="0"
             className={inputClass}
           />
-        </div>
-        <div>
-          <label htmlFor="filter-max-price" className="block text-sm font-medium text-slate-700">
-            Maximum price (₹)
-          </label>
+        </FormField>
+        <FormField id="filter-max-price" label="Maximum price (₹)">
           <input
             id="filter-max-price"
             type="number"
@@ -173,7 +153,7 @@ export default function FilterBar({ onSearch }) {
             placeholder="Any price"
             className={inputClass}
           />
-        </div>
+        </FormField>
       </div>
       <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button type="button" variant="secondary" onClick={clearFilters}>

@@ -122,4 +122,16 @@ describe('BookingModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(opener).toHaveFocus()
   })
+
+  it('closes on backdrop click and restores focus', async () => {
+    const user = userEvent.setup()
+    render(<ModalLauncher />)
+    const opener = screen.getByRole('button', { name: 'Open booking' })
+
+    await user.click(opener)
+    await user.click(screen.getByRole('dialog').parentElement)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(opener).toHaveFocus()
+  })
 })

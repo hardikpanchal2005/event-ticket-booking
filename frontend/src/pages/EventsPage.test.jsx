@@ -64,13 +64,21 @@ describe('EventsPage', () => {
 
   it('shows an empty state and clears filters', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response([])))
+    const fetchMock = vi.fn().mockResolvedValue(response([]))
+    vi.stubGlobal('fetch', fetchMock)
 
     renderPage()
 
     expect(await screen.findByText('No events match your filters')).toBeInTheDocument()
+    const nameFilter = screen.getByLabelText(/event name/i)
+    await user.type(nameFilter, 'No match')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+
     await user.click(screen.getByRole('button', { name: /clear filters/i }))
-    expect(fetch).toHaveBeenLastCalledWith(
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3))
+    expect(screen.getByLabelText(/event name/i)).toHaveValue('')
+    expect(fetchMock).toHaveBeenLastCalledWith(
       expect.stringMatching(/\/api\/events$/),
       expect.any(Object),
     )
@@ -122,7 +130,7 @@ describe('EventsPage', () => {
       'Booked 2 tickets for Evening Jazz',
     )
     expect(await screen.findByText('Only 10 left')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(4)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
     expect(fetchMock.mock.calls[1][1]).toEqual(
       expect.objectContaining({
         method: 'POST',

@@ -35,7 +35,7 @@ describe('EventCard', () => {
       <EventCard event={makeEvent({ seats_available: 0 })} onBook={vi.fn()} />,
     )
 
-    expect(screen.getByText('Sold out')).toBeInTheDocument()
+    expect(screen.getAllByText('Sold out')).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Sold out' })).toBeDisabled()
 
     rerender(
