@@ -225,6 +225,8 @@ Replace these paths with screenshots:
 
 I used Claude to plan the project, guide me through the setup and write the task prompts, and I used GitHub Copilot in VS Code (Agent mode) to write the tests, code and commits from those prompts. AI made the work much faster, but it only worked well because I checked every step: I ran pytest myself, read each commit command before approving it, and tested the finished app by hand in the API docs and the browser. Several things needed correcting along the way. On Windows, `requirements.txt` was saved in the wrong encoding and Git showed it as a binary file, so I regenerated it as plain text, and some of my early files were empty because I created them without pasting in the code, which the failing tests made obvious. In the commit `ccd3306`, a wrong test expectation in the event search tests was corrected, and I read the diff to make sure the assertions had become stricter, not weaker. The part I learned the most from was booking: reading the seats and then writing them can oversell, so booking uses a single conditional UPDATE inside a transaction, and I wrote concurrency tests with ten simultaneous requests for five seats and ran them several times to confirm that exactly five succeed. Writing the failing test first and then the code gave me a safety net, so it was easy to see when generated code or a generated test was wrong. Next time I would ask the AI to explain unfamiliar code before accepting it.
 
+This reflection was drafted with Claude and edited by me.
+
 ## Project structure
 
 ```text
