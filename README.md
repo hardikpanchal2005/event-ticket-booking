@@ -197,16 +197,29 @@ npm run coverage
 
 ## Screenshots
 
-Replace these paths with screenshots:
+### Login
+![Login page](docs/screenshots/login.png)
 
-- `docs/screenshots/login.png`
-- `docs/screenshots/register.png`
-- `docs/screenshots/events.png`
-- `docs/screenshots/search.png`
-- `docs/screenshots/booking.png`
-- `docs/screenshots/my-bookings.png`
-- `docs/screenshots/admin.png`
-- `docs/screenshots/mobile.png`
+### Register
+![Register page](docs/screenshots/register.png)
+
+### Events dashboard
+![Events dashboard](docs/screenshots/events.png)
+
+### Search and filters
+![Search and filters](docs/screenshots/search.png)
+
+### Booking tickets
+![Booking dialog](docs/screenshots/booking.png)
+
+### My Bookings
+![My Bookings page](docs/screenshots/my-bookings.png)
+
+### Admin
+![Admin page](docs/screenshots/admin.png)
+
+### Mobile view
+![Mobile view](docs/screenshots/mobile.png)
 
 ## Test reports
 
